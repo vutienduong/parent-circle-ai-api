@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  community: one
+  joined_at: 2025-06-01 06:21:46
+
+two:
+  user: two
+  community: two
+  joined_at: 2025-06-01 06:21:46
