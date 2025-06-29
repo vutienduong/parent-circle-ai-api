@@ -3,18 +3,23 @@ Rails.application.routes.draw do
   
   namespace :api do
     namespace :v1 do
-      resources :users, only: [:index, :show, :update]
-      resources :communities, only: [:index, :show, :create] do
+      resources :users, only: [:show, :update]
+      resources :communities do
         member do
           post :join
+          delete :leave
         end
-        resources :posts, only: [:index, :show, :create]
       end
+      resources :posts
       resources :family_events
       resources :tasks
+      resources :chat, only: [:create] do
+        collection do
+          post :query
+        end
+      end
       resources :marketplace_items
       
-      post 'chat/query', to: 'chat#query'
       get 'dashboard/engagement', to: 'dashboard#engagement'
       get 'dashboard/stats', to: 'dashboard#stats'
     end

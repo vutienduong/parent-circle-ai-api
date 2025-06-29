@@ -1,8 +1,21 @@
 class ApplicationController < ActionController::API
-  include ActionController::Cookies
-  
-  before_action :authenticate_user!
+  # Skip authentication for demo purposes - enable when authentication is implemented
+  # before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
+
+  # Mock current_user for demo
+  def current_user
+    @current_user ||= User.first || User.create!(
+      email: 'demo@parentcircle.vn',
+      password: 'password123',
+      first_name: 'Demo',
+      last_name: 'User',
+      location: 'Hà Nội',
+      children_ages: [2, 5],
+      parenting_goals: ['sleep_training', 'education'],
+      preferences: { language: 'vi', notifications: true }
+    )
+  end
 
   private
 

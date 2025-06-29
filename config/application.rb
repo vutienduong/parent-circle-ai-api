@@ -28,5 +28,19 @@ module Backend
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # Disable session store for API only
+    config.session_store :disabled
+    
+    # Add CORS middleware
+    config.middleware.insert_before 0, Rack::Cors do
+      allow do
+        origins 'localhost:3002', '127.0.0.1:3002'
+        resource '*',
+          headers: :any,
+          methods: [:get, :post, :put, :patch, :delete, :options, :head],
+          credentials: true
+      end
+    end
   end
 end
