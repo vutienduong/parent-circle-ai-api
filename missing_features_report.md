@@ -47,15 +47,17 @@
   - Missing: `update`, `destroy`
 
 ### 4. Tính năng Authentication
-**Trạng thái:** Chưa implement hoàn toàn
+**Trạng thái:** ✅ **ĐÃ IMPLEMENT HOÀN TOÀN**
 - ✅ Devise gem đã cài đặt
 - ✅ JWT gem đã cài đặt
-- ❌ Chưa có authentication endpoints như:
-  - `/login` - Đăng nhập
-  - `/logout` - Đăng xuất
-  - `/register` - Đăng ký
-  - `/forgot-password` - Quên mật khẩu
-  - `/reset-password` - Đặt lại mật khẩu
+- ✅ **Đã có authentication endpoints:**
+  - `/api/v1/login` - Đăng nhập
+  - `/api/v1/logout` - Đăng xuất
+  - `/api/v1/register` - Đăng ký
+  - `/api/v1/forgot-password` - Quên mật khẩu
+  - `/api/v1/reset-password` - Đặt lại mật khẩu
+  - `/api/v1/change-password` - Thay đổi mật khẩu
+  - `/api/v1/profile` - Quản lý profile
 
 ### 5. Tính năng Upload File/Image
 **Trạng thái:** Chưa implement
@@ -143,7 +145,7 @@
 ## Ưu tiên Implement
 
 ### Priority 1 (Cao):
-1. Authentication endpoints
+1. ✅ **Authentication endpoints** - ĐÃ HOÀN THÀNH
 2. Family Events controller implementation
 3. Tasks controller implementation
 4. Posts controller implementation

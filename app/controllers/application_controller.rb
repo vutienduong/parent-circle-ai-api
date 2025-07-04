@@ -1,21 +1,14 @@
 class ApplicationController < ActionController::API
-  # Skip authentication for demo purposes - enable when authentication is implemented
-  # before_action :authenticate_user!
+  include ExceptionHandler
+  include Authenticable
+  
   before_action :configure_permitted_parameters, if: :devise_controller?
 
-  # Mock current_user for demo
-  def current_user
-    @current_user ||= User.first || User.create!(
-      email: 'demo@parentcircle.vn',
-      password: 'password123',
-      first_name: 'Demo',
-      last_name: 'User',
-      location: 'Hà Nội',
-      children_ages: [2, 5],
-      parenting_goals: ['sleep_training', 'education'],
-      preferences: { language: 'vi', notifications: true }
-    )
-  end
+  # Exception handlers
+  rescue_from ExceptionHandler::AuthenticationError, with: :unauthorized_request
+  rescue_from ExceptionHandler::MissingToken, with: :unauthorized_request
+  rescue_from ExceptionHandler::InvalidToken, with: :unauthorized_request
+  rescue_from ExceptionHandler::ExpiredSignature, with: :unauthorized_request
 
   private
 
@@ -30,5 +23,9 @@ class ApplicationController < ActionController::API
 
   def render_success(data, message = 'Success')
     render json: { data: data, message: message }, status: :ok
+  end
+
+  def unauthorized_request(e)
+    render json: { error: e.message }, status: :unauthorized
   end
 end

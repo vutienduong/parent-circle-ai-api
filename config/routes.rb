@@ -3,6 +3,23 @@ Rails.application.routes.draw do
   
   namespace :api do
     namespace :v1 do
+      # Authentication routes
+      post 'login', to: 'authentication#login'
+      post 'logout', to: 'authentication#logout'
+      post 'register', to: 'registrations#create'
+      post 'signup', to: 'registrations#create'
+      
+      # Password routes
+      post 'forgot-password', to: 'passwords#forgot'
+      post 'reset-password', to: 'passwords#reset'
+      put 'change-password', to: 'passwords#change'
+      
+      # Profile routes
+      get 'profile', to: 'profile#show'
+      put 'profile', to: 'profile#update'
+      delete 'profile', to: 'profile#delete_account'
+      
+      # Main resource routes
       resources :users, only: [:show, :update]
       resources :communities do
         member do
