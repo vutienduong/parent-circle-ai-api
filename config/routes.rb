@@ -27,9 +27,25 @@ Rails.application.routes.draw do
           delete :leave
         end
       end
-      resources :posts
+      resources :posts do
+        collection do
+          get :my_posts
+        end
+        member do
+          get :by_community
+        end
+      end
+      
       resources :family_events
-      resources :tasks
+      
+      resources :tasks do
+        member do
+          patch :toggle_completed
+        end
+        collection do
+          patch :bulk_update
+        end
+      end
       resources :chat, only: [:create] do
         collection do
           post :query

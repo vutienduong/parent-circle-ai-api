@@ -12,39 +12,44 @@
 ## Tính năng Chưa Implement
 
 ### 1. Quản lý Sự kiện Gia đình (Family Events)
-**Trạng thái:** Chưa implement hoàn toàn
+**Trạng thái:** ✅ **ĐÃ IMPLEMENT HOÀN TOÀN**
 - ✅ Model `FamilyEvent` đã có
 - ✅ Database schema đã có
 - ✅ Routes đã cấu hình
-- ❌ Controller chỉ có empty methods:
-  - `index` - Liệt kê sự kiện
+- ✅ **Controller đã implement đầy đủ:**
+  - `index` - Liệt kê sự kiện với filters & search
   - `show` - Xem chi tiết sự kiện
   - `create` - Tạo sự kiện mới
   - `update` - Cập nhật sự kiện
   - `destroy` - Xóa sự kiện
 
 ### 2. Quản lý Công việc (Tasks)
-**Trạng thái:** Chưa implement hoàn toàn
+**Trạng thái:** ✅ **ĐÃ IMPLEMENT HOÀN TOÀN**
 - ✅ Model `Task` đã có
 - ✅ Database schema đã có
 - ✅ Routes đã cấu hình
-- ❌ Controller chỉ có empty methods:
-  - `index` - Liệt kê task
+- ✅ **Controller đã implement đầy đủ:**
+  - `index` - Liệt kê task với filters & search
   - `show` - Xem chi tiết task
   - `create` - Tạo task mới
   - `update` - Cập nhật task
   - `destroy` - Xóa task
+  - `toggle_completed` - Chuyển đổi trạng thái
+  - `bulk_update` - Cập nhật nhiều task
 
 ### 3. Quản lý Bài viết (Posts)
-**Trạng thái:** Chưa implement hoàn toàn
+**Trạng thái:** ✅ **ĐÃ IMPLEMENT HOÀN TOÀN**
 - ✅ Model `Post` đã có
 - ✅ Database schema đã có
 - ✅ Routes đã cấu hình
-- ❌ Controller chỉ có empty methods:
-  - `index` - Liệt kê bài viết
+- ✅ **Controller đã implement đầy đủ:**
+  - `index` - Liệt kê bài viết với filters & pagination
   - `show` - Xem chi tiết bài viết
   - `create` - Tạo bài viết mới
-  - Missing: `update`, `destroy`
+  - `update` - Cập nhật bài viết
+  - `destroy` - Xóa bài viết
+  - `my_posts` - Bài viết của tôi
+  - `by_community` - Bài viết theo cộng đồng
 
 ### 4. Tính năng Authentication
 **Trạng thái:** ✅ **ĐÃ IMPLEMENT HOÀN TOÀN**
@@ -146,9 +151,9 @@
 
 ### Priority 1 (Cao):
 1. ✅ **Authentication endpoints** - ĐÃ HOÀN THÀNH
-2. Family Events controller implementation
-3. Tasks controller implementation
-4. Posts controller implementation
+2. ✅ **Family Events controller implementation** - ĐÃ HOÀN THÀNH
+3. ✅ **Tasks controller implementation** - ĐÃ HOÀN THÀNH
+4. ✅ **Posts controller implementation** - ĐÃ HOÀN THÀNH
 5. File upload functionality
 
 ### Priority 2 (Trung bình):
