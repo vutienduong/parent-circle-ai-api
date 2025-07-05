@@ -43,7 +43,7 @@ gem "jwt"
 gem "ruby-openai"
 
 # Background Jobs
-gem "sidekiq"
+gem "sidekiq", "~> 7.2"
 
 # AWS SDK
 gem "aws-sdk-s3"

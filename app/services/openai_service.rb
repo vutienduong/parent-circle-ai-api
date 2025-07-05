@@ -1,43 +1,34 @@
-class OpenaiService
-  include HTTParty
-  base_uri 'https://api.openai.com/v1'
+require 'openai'
 
+class OpenaiService
   def initialize
     @api_key = ENV['OPENAI_API_KEY']
-    @options = {
-      headers: {
-        'Authorization' => "Bearer #{@api_key}",
-        'Content-Type' => 'application/json'
-      }
-    }
+    @client = OpenAI::Client.new(access_token: @api_key) if @api_key.present?
   end
 
   def chat_completion(messages, user_context = {})
-    return mock_response if @api_key.blank?
+    return mock_response if @api_key.blank? || @client.nil?
 
     system_prompt = build_system_prompt(user_context)
     
-    body = {
-      model: 'gpt-3.5-turbo',
-      messages: [
-        { role: 'system', content: system_prompt },
-        *messages
-      ],
-      max_tokens: 500,
-      temperature: 0.7
-    }
+    begin
+      response = @client.chat(
+        parameters: {
+          model: 'gpt-3.5-turbo',
+          messages: [
+            { role: 'system', content: system_prompt },
+            *messages
+          ],
+          max_tokens: 500,
+          temperature: 0.7
+        }
+      )
 
-    response = self.class.post('/chat/completions', @options.merge(body: body.to_json))
-
-    if response.success?
       response.dig('choices', 0, 'message', 'content')
-    else
-      Rails.logger.error "OpenAI API Error: #{response.body}"
+    rescue => e
+      Rails.logger.error "OpenAI Service Error: #{e.message}"
       fallback_response(messages.last['content'])
     end
-  rescue => e
-    Rails.logger.error "OpenAI Service Error: #{e.message}"
-    fallback_response(messages.last['content'])
   end
 
   private
