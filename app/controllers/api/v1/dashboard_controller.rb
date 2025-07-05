@@ -1,4 +1,7 @@
 class Api::V1::DashboardController < ApplicationController
+  before_action :authenticate_user!, except: [:stats]
+  skip_before_action :authenticate_request, only: [:stats]
+
   def engagement
     stats = {
       total_communities: Community.count,
@@ -14,14 +17,19 @@ class Api::V1::DashboardController < ApplicationController
   end
 
   def stats
-    stats = {
-      communities_by_category: Community.group(:category).count,
-      posts_by_day: Post.group_by_day(:created_at, last: 7).count,
-      tasks_completion_rate: calculate_task_completion_rate,
-      popular_communities: get_popular_communities
+    # Overall platform statistics for homepage/communities page
+    render json: {
+      data: {
+        total_members: User.count,
+        total_communities: Community.count,
+        total_posts: Post.count,
+        total_marketplace_items: MarketplaceItem.count,
+        total_events: FamilyEvent.count,
+        total_tasks: Task.count,
+        active_users_this_month: User.joins(:posts).where(posts: { created_at: 1.month.ago..Time.current }).distinct.count,
+        new_communities_this_month: Community.where(created_at: 1.month.ago..Time.current).count
+      }
     }
-    
-    render_success(stats, 'Statistics retrieved successfully')
   end
 
   private
@@ -30,66 +38,53 @@ class Api::V1::DashboardController < ApplicationController
     activities = []
     
     # Recent posts
-    current_user.posts.recent.limit(3).each do |post|
+    recent_posts = current_user.posts.includes(:community).recent.limit(5)
+    recent_posts.each do |post|
       activities << {
         type: 'post',
-        title: "Đăng bài: #{post.title}",
-        description: post.community.name,
+        title: post.title,
+        community: post.community.name,
         created_at: post.created_at
       }
     end
     
-    # Recent completed tasks
-    current_user.tasks.completed.limit(2).each do |task|
+    # Recent community joins
+    recent_memberships = current_user.community_memberships.includes(:community).recent.limit(3)
+    recent_memberships.each do |membership|
       activities << {
-        type: 'task',
-        title: "Hoàn thành: #{task.title}",
-        description: 'Công việc gia đình',
-        created_at: task.updated_at
+        type: 'community_join',
+        title: "Joined #{membership.community.name}",
+        community: membership.community.name,
+        created_at: membership.joined_at
       }
     end
     
-    activities.sort_by { |a| a[:created_at] }.reverse.first(5)
+    activities.sort_by { |a| a[:created_at] }.reverse.first(10)
   end
 
   def get_upcoming_events
-    current_user.family_events.upcoming.limit(3).map do |event|
+    current_user.family_events.upcoming.limit(5).map do |event|
       {
         id: event.id,
         title: event.title,
         start_time: event.start_time,
-        days_until: (event.start_time.to_date - Date.current).to_i
+        end_time: event.end_time,
+        description: event.description
       }
     end
   end
 
   def get_pending_tasks
-    current_user.tasks.pending.high_priority.limit(3).map do |task|
+    current_user.tasks.pending.priority_order.limit(5).map do |task|
       {
         id: task.id,
         title: task.title,
-        priority: task.priority,
         due_date: task.due_date,
-        days_until: task.due_date ? (task.due_date.to_date - Date.current).to_i : nil
+        priority: task.priority,
+        is_overdue: task.due_date && task.due_date.to_date < Date.current && !task.completed,
+        is_due_soon: task.due_date && task.due_date.to_date <= 3.days.from_now.to_date && !task.completed,
+        days_until_due: task.due_date ? (task.due_date.to_date - Date.current).to_i : nil,
       }
     end
-  end
-
-  def calculate_task_completion_rate
-    total_tasks = current_user.tasks.count
-    completed_tasks = current_user.tasks.completed.count
-    
-    return 0 if total_tasks.zero?
-    
-    (completed_tasks.to_f / total_tasks * 100).round(1)
-  end
-
-  def get_popular_communities
-    Community.joins(:community_memberships)
-             .group('communities.id', 'communities.name')
-             .order('COUNT(community_memberships.id) DESC')
-             .limit(5)
-             .pluck('communities.name', 'COUNT(community_memberships.id)')
-             .map { |name, count| { name: name, members_count: count } }
   end
 end

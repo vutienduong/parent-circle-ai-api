@@ -124,9 +124,9 @@ class Api::V1::TasksController < ApplicationController
       priority: task.priority,
       priority_label: priority_label(task.priority),
       due_date: task.due_date,
-      is_overdue: task.due_date && task.due_date < Date.current && !task.completed,
-      is_due_soon: task.due_date && task.due_date <= 3.days.from_now.to_date && !task.completed,
-      days_until_due: task.due_date ? (task.due_date - Date.current).to_i : nil,
+      is_overdue: task.due_date && task.due_date.to_date < Date.current && !task.completed,
+      is_due_soon: task.due_date && task.due_date.to_date <= 3.days.from_now.to_date && !task.completed,
+      days_until_due: task.due_date ? (task.due_date.to_date - Date.current).to_i : nil,
       created_at: task.created_at,
       updated_at: task.updated_at
     }

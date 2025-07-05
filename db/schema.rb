@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_05_31_232146) do
+ActiveRecord::Schema[7.1].define(version: 2025_07_05_053334) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -63,7 +63,21 @@ ActiveRecord::Schema[7.1].define(version: 2025_05_31_232146) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "available"
     t.index ["user_id"], name: "index_marketplace_items_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.string "title"
+    t.text "message"
+    t.string "notification_type"
+    t.boolean "read"
+    t.datetime "read_at"
+    t.text "data"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -112,6 +126,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_05_31_232146) do
   add_foreign_key "community_memberships", "users"
   add_foreign_key "family_events", "users"
   add_foreign_key "marketplace_items", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "posts", "communities"
   add_foreign_key "posts", "users"
   add_foreign_key "tasks", "users"

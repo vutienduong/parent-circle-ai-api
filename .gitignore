@@ -1,2 +1,6 @@
 tmp
 tmp
+.bundle
+tmp
+vendor
+log
