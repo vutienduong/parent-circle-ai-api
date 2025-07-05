@@ -5,7 +5,9 @@ class Api::V1::PasswordsController < ApplicationController
     user = User.find_by(email: params[:email])
     
     if user
-      user.send_reset_password_instructions
+      reset_token = user.send_reset_password_instructions
+      # Also send our custom email
+      UserMailer.password_reset_instructions(user, reset_token).deliver_later
       render json: { message: 'Password reset instructions sent to your email' }, status: :ok
     else
       render json: { error: 'Email not found' }, status: :not_found

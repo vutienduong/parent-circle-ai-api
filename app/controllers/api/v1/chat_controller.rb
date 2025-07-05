@@ -41,17 +41,30 @@ class Api::V1::ChatController < ApplicationController
   private
 
   def get_ai_response(message, user)
-    # Mock AI response for now - replace with actual OpenAI integration
     context = build_user_context(user)
     
-    # This would be replaced with actual OpenAI API call
-    mock_responses = [
-      "Dựa trên thông tin của bạn, tôi khuyên bạn nên thử phương pháp sleep training dần dần. Bạn có thể tham gia nhóm 'Sleep Training Hanoi' để chia sẻ kinh nghiệm với các bậc phụ huynh khác.",
-      "Đây là một câu hỏi rất hay! Với trẻ ở độ tuổi này, bạn có thể thử các hoạt động vui chơi giáo dục. Tôi gợi ý bạn xem thêm trong nhóm 'Hoạt động giáo dục cho trẻ' trên ParentCircle.",
-      "Tôi hiểu lo lắng của bạn. Hãy thử tham khảo ý kiến từ cộng đồng phụ huynh tại Hà Nội trong nhóm thảo luận phù hợp. Bạn cũng có thể đặt lịch khám với bác sĩ nhi khoa gần nhà."
-    ]
+    # Get recent conversation history for context
+    recent_messages = user.chat_messages
+                          .where(session_id: params[:session_id])
+                          .order(:created_at)
+                          .last(10)
     
-    mock_responses.sample
+    # Format messages for OpenAI
+    messages = recent_messages.map do |chat_msg|
+      {
+        role: chat_msg.role,
+        content: chat_msg.content
+      }
+    end
+    
+    # Add current message
+    messages << { role: 'user', content: message }
+    
+    # Call OpenAI service
+    openai_service = OpenaiService.new
+    response = openai_service.chat_completion(messages, context)
+    
+    response || "Xin lỗi, tôi đang gặp sự cố kỹ thuật. Vui lòng thử lại sau hoặc tham gia thảo luận với cộng đồng."
   end
 
   def build_user_context(user)

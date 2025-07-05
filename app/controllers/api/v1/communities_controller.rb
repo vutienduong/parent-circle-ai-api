@@ -1,5 +1,5 @@
 class Api::V1::CommunitiesController < ApplicationController
-  before_action :set_community, only: [:show, :join]
+  before_action :set_community, only: [:show, :join, :leave, :update, :destroy, :members]
 
   def index
     @communities = Community.all
@@ -31,9 +31,49 @@ class Api::V1::CommunitiesController < ApplicationController
     if membership
       render_error('You are already a member of this community')
     else
-      @community.community_memberships.create(user: current_user)
+      @community.community_memberships.create(user: current_user, joined_at: Time.current)
       render_success(community_json(@community), 'Successfully joined the community')
     end
+  end
+
+  def leave
+    membership = @community.community_memberships.find_by(user: current_user)
+    
+    if membership
+      membership.destroy
+      render_success(community_json(@community), 'Successfully left the community')
+    else
+      render_error('You are not a member of this community')
+    end
+  end
+
+  def update
+    if @community.update(community_params)
+      render_success(community_json(@community), 'Community updated successfully')
+    else
+      render_error(@community.errors.full_messages.join(', '))
+    end
+  end
+
+  def destroy
+    @community.destroy
+    render_success(nil, 'Community deleted successfully')
+  end
+
+  def members
+    @members = @community.users.includes(:community_memberships)
+    members_data = @members.map do |user|
+      membership = user.community_memberships.find_by(community: @community)
+      {
+        id: user.id,
+        name: user.full_name,
+        location: user.location,
+        joined_at: membership&.joined_at,
+        engagement_score: user.engagement_score
+      }
+    end
+    
+    render_success(members_data, 'Community members retrieved successfully')
   end
 
   private

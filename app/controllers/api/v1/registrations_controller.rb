@@ -5,6 +5,9 @@ class Api::V1::RegistrationsController < ApplicationController
     user = User.new(user_params)
     
     if user.save
+      # Send welcome email
+      UserMailer.welcome_email(user).deliver_later
+      
       token = JsonWebToken.encode(user_id: user.id)
       time = Time.current + Rails.application.config.jwt_expiration.seconds
       

@@ -12,6 +12,7 @@ class User < ApplicationRecord
   has_many :marketplace_items, dependent: :destroy
   has_many :community_memberships, dependent: :destroy
   has_many :communities, through: :community_memberships
+  has_many :notifications, dependent: :destroy
 
   # Validations
   validates :first_name, presence: true, length: { minimum: 2, maximum: 50 }

@@ -19,12 +19,21 @@ Rails.application.routes.draw do
       put 'profile', to: 'profile#update'
       delete 'profile', to: 'profile#delete_account'
       
+      # Notification routes
+      resources :notifications, only: [:index, :show, :update, :destroy] do
+        collection do
+          patch :mark_all_as_read
+          get :unread_count
+        end
+      end
+      
       # Main resource routes
       resources :users, only: [:show, :update]
       resources :communities do
         member do
           post :join
           delete :leave
+          get :members
         end
       end
       resources :posts do
