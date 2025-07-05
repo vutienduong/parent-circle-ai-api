@@ -58,7 +58,6 @@ class Api::V1::MarketplaceItemsController < ApplicationController
         id: @item.user.id,
         name: @item.user.full_name,
         location: @item.user.location,
-        phone: @item.user.phone,
         email: @item.user.email
       },
       created_at: @item.created_at,
