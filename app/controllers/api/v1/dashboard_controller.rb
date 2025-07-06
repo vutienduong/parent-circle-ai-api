@@ -1,90 +1,92 @@
 class Api::V1::DashboardController < ApplicationController
-  before_action :authenticate_user!, except: [:stats]
-  skip_before_action :authenticate_request, only: [:stats]
+  before_action :authenticate_user!
 
-  def engagement
-    stats = {
-      total_communities: Community.count,
-      total_posts: Post.count,
-      total_users: User.count,
-      user_engagement: current_user.engagement_score,
-      recent_activities: get_recent_activities,
-      upcoming_events: get_upcoming_events,
-      pending_tasks: get_pending_tasks
-    }
-    
-    render_success(stats, 'Engagement data retrieved successfully')
-  end
-
-  def stats
-    # Overall platform statistics for homepage/communities page
+  def index
     render json: {
-      data: {
-        total_members: User.count,
-        total_communities: Community.count,
-        total_posts: Post.count,
-        total_marketplace_items: MarketplaceItem.count,
-        total_events: FamilyEvent.count,
-        total_tasks: Task.count,
-        active_users_this_month: User.joins(:posts).where(posts: { created_at: 1.month.ago..Time.current }).distinct.count,
-        new_communities_this_month: Community.where(created_at: 1.month.ago..Time.current).count
-      }
+      platform_stats: platform_statistics,
+      user_stats: user_statistics,
+      recent_activities: recent_activities,
+      upcoming_events: upcoming_events,
+      pending_tasks: pending_tasks
     }
   end
 
   private
 
-  def get_recent_activities
-    activities = []
+  def authenticate_user!
+    begin
+      token = request.headers['Authorization']&.split(' ')&.last
+      return render json: { error: 'Missing token' }, status: :unauthorized unless token
+      
+      decoded = JsonWebToken.decode(token)
+      @current_user = User.find(decoded[:user_id])
+    rescue JWT::ExpiredSignature
+      render json: { error: 'Token expired' }, status: :unauthorized
+    rescue JWT::DecodeError, ActiveRecord::RecordNotFound
+      render json: { error: 'Invalid token' }, status: :unauthorized
+    end
+  end
+
+  def platform_statistics
+    {
+      total_communities: Community.count,
+      total_posts: Post.count,
+      total_users: User.count,
+      total_events: FamilyEvent.count,
+      total_tasks: Task.count,
+      total_marketplace_items: MarketplaceItem.count
+    }
+  end
+
+  def user_statistics
+    {
+      user_posts: @current_user.posts.count,
+      user_events: @current_user.family_events.count,
+      user_tasks: @current_user.tasks.count,
+      user_communities: @current_user.communities.count,
+      user_marketplace_items: @current_user.marketplace_items.count
+    }
+  end
+
+  def recent_activities
+    posts = @current_user.posts.recent.limit(3)
+    events = @current_user.family_events.recent.limit(3)
     
-    # Recent posts
-    recent_posts = current_user.posts.includes(:community).recent.limit(5)
-    recent_posts.each do |post|
+    activities = []
+    posts.each do |post|
       activities << {
         type: 'post',
         title: post.title,
-        community: post.community.name,
-        created_at: post.created_at
+        created_at: post.created_at,
+        community: post.community.name
       }
     end
     
-    # Recent community joins
-    recent_memberships = current_user.community_memberships.includes(:community).recent.limit(3)
-    recent_memberships.each do |membership|
+    events.each do |event|
       activities << {
-        type: 'community_join',
-        title: "Joined #{membership.community.name}",
-        community: membership.community.name,
-        created_at: membership.joined_at
+        type: 'event',
+        title: event.title,
+        created_at: event.created_at,
+        start_time: event.start_time
       }
     end
     
-    activities.sort_by { |a| a[:created_at] }.reverse.first(10)
+    activities.sort_by { |a| a[:created_at] }.reverse.first(5)
   end
 
-  def get_upcoming_events
-    current_user.family_events.upcoming.limit(5).map do |event|
-      {
-        id: event.id,
-        title: event.title,
-        start_time: event.start_time,
-        end_time: event.end_time,
-        description: event.description
-      }
-    end
+  def upcoming_events
+    @current_user.family_events
+                 .where('start_time > ?', Time.current)
+                 .order(:start_time)
+                 .limit(5)
+                 .select(:id, :title, :start_time, :end_time)
   end
 
-  def get_pending_tasks
-    current_user.tasks.pending.priority_order.limit(5).map do |task|
-      {
-        id: task.id,
-        title: task.title,
-        due_date: task.due_date,
-        priority: task.priority,
-        is_overdue: task.due_date && task.due_date.to_date < Date.current && !task.completed,
-        is_due_soon: task.due_date && task.due_date.to_date <= 3.days.from_now.to_date && !task.completed,
-        days_until_due: task.due_date ? (task.due_date.to_date - Date.current).to_i : nil,
-      }
-    end
+  def pending_tasks
+    @current_user.tasks
+                 .where(completed: false)
+                 .order(:due_date)
+                 .limit(5)
+                 .select(:id, :title, :due_date, :priority)
   end
 end

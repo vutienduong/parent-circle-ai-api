@@ -2,11 +2,14 @@ class Api::V1::CommunitiesController < ApplicationController
   before_action :set_community, only: [:show, :join, :leave, :update, :destroy, :members]
 
   def index
-    @communities = Community.all
+    @communities = Community.left_joins(:community_memberships)
+                            .select('communities.*, COUNT(community_memberships.id) as members_count')
+                            .group('communities.id')
+    
     @communities = @communities.by_location(params[:location]) if params[:location].present?
     @communities = @communities.by_category(params[:category]) if params[:category].present?
     
-    render_success(@communities.map { |community| community_json(community) })
+    render_success(@communities.map { |community| community_json(community, preloaded_count: true) })
   end
 
   def show
@@ -86,19 +89,19 @@ class Api::V1::CommunitiesController < ApplicationController
     params.require(:community).permit(:name, :description, :location, :category)
   end
 
-  def community_json(community, include_posts: false)
+  def community_json(community, include_posts: false, preloaded_count: false)
     result = {
       id: community.id,
       name: community.name,
       description: community.description,
       location: community.location,
       category: community.category,
-      members_count: community.users.count,
+      members_count: preloaded_count ? community.members_count : community.users.count,
       created_at: community.created_at
     }
     
     if include_posts
-      result[:recent_posts] = community.posts.recent.limit(10).map do |post|
+      result[:recent_posts] = community.posts.includes(:user).recent.limit(10).map do |post|
         {
           id: post.id,
           title: post.title,

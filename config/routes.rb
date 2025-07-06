@@ -62,6 +62,7 @@ Rails.application.routes.draw do
       end
       resources :marketplace_items
       
+      get 'dashboard', to: 'dashboard#index'
       get 'dashboard/engagement', to: 'dashboard#engagement'
       get 'dashboard/stats', to: 'dashboard#stats'
     end

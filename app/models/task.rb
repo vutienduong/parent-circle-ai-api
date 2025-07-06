@@ -12,6 +12,7 @@ class Task < ApplicationRecord
   scope :completed, -> { where(completed: true) }
   scope :high_priority, -> { where(priority: 4..5) }
   scope :due_soon, -> { where('due_date <= ?', 3.days.from_now) }
+  scope :priority_order, -> { order(priority: :desc, due_date: :asc) }
 
   private
 
