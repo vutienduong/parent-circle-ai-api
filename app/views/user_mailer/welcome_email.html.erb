@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }
+    .content { padding: 20px; background-color: #f9f9f9; }
+    .button { background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px 0; }
+    .footer { text-align: center; font-size: 12px; color: #666; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Chào mừng đến với ParentCircle!</h1>
+    </div>
+    
+    <div class="content">
+      <p>Xin chào <%= @user.full_name %>,</p>
+      
+      <p>Chúc mừng bạn đã tham gia cộng đồng ParentCircle - nơi kết nối các bậc phụ huynh và chia sẻ kinh nghiệm nuôi dạy con!</p>
+      
+      <p>Với ParentCircle, bạn có thể:</p>
+      <ul>
+        <li>🏠 Tham gia các cộng đồng phụ huynh địa phương</li>
+        <li>📝 Chia sẻ kinh nghiệm và đặt câu hỏi</li>
+        <li>📅 Quản lý lịch trình gia đình</li>
+        <li>✅ Theo dõi công việc hàng ngày</li>
+        <li>💬 Nhận tư vấn từ AI về nuôi dạy con</li>
+        <li>🛒 Mua bán đồ dùng cho bé</li>
+      </ul>
+      
+      <p>Hãy bắt đầu khám phá ngay!</p>
+      
+      <a href="<%= @login_url %>" class="button">Đăng nhập ngay</a>
+      
+      <p>Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.</p>
+      
+      <p>Chúc bạn có những trải nghiệm tuyệt vời cùng ParentCircle!</p>
+      
+      <p>Trân trọng,<br>
+      Đội ngũ ParentCircle</p>
+    </div>
+    
+    <div class="footer">
+      <p>© 2024 ParentCircle. Tất cả quyền được bảo lưu.</p>
+      <p>Email này được gửi tự động, vui lòng không trả lời.</p>
+    </div>
+  </div>
+</body>
+</html>

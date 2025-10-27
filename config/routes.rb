@@ -3,16 +3,58 @@ Rails.application.routes.draw do
   
   namespace :api do
     namespace :v1 do
+      # Authentication routes
+      post 'login', to: 'authentication#login'
+      post 'logout', to: 'authentication#logout'
+      post 'register', to: 'registrations#create'
+      post 'signup', to: 'registrations#create'
+      
+      # Password routes
+      post 'forgot-password', to: 'passwords#forgot'
+      post 'reset-password', to: 'passwords#reset'
+      put 'change-password', to: 'passwords#change'
+      
+      # Profile routes
+      get 'profile', to: 'profile#show'
+      put 'profile', to: 'profile#update'
+      delete 'profile', to: 'profile#delete_account'
+      
+      # Notification routes
+      resources :notifications, only: [:index, :show, :update, :destroy] do
+        collection do
+          patch :mark_all_as_read
+          get :unread_count
+        end
+      end
+      
+      # Main resource routes
       resources :users, only: [:show, :update]
       resources :communities do
         member do
           post :join
           delete :leave
+          get :members
         end
       end
-      resources :posts
+      resources :posts do
+        collection do
+          get :my_posts
+        end
+        member do
+          get :by_community
+        end
+      end
+      
       resources :family_events
-      resources :tasks
+      
+      resources :tasks do
+        member do
+          patch :toggle_completed
+        end
+        collection do
+          patch :bulk_update
+        end
+      end
       resources :chat, only: [:create] do
         collection do
           post :query
@@ -20,6 +62,7 @@ Rails.application.routes.draw do
       end
       resources :marketplace_items
       
+      get 'dashboard', to: 'dashboard#index'
       get 'dashboard/engagement', to: 'dashboard#engagement'
       get 'dashboard/stats', to: 'dashboard#stats'
     end

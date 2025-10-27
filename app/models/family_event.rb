@@ -9,6 +9,7 @@ class FamilyEvent < ApplicationRecord
 
   scope :upcoming, -> { where('start_time > ?', Time.current) }
   scope :today, -> { where(start_time: Date.current.beginning_of_day..Date.current.end_of_day) }
+  scope :recent, -> { order(created_at: :desc) }
 
   private
 

@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "3.3.1"
+ruby "3.3.8"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 7.1.5"
@@ -43,7 +43,7 @@ gem "jwt"
 gem "ruby-openai"
 
 # Background Jobs
-gem "sidekiq"
+gem "sidekiq", "~> 7.2"
 
 # AWS SDK
 gem "aws-sdk-s3"
