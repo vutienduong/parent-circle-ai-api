@@ -1,12 +1,16 @@
 class Api::V1::ChatController < ApplicationController
   def query
+    response.set_header('Cache-Control', 'private, no-store')
     user_message = params[:message]
     session_id = params[:session_id] || SecureRandom.uuid
     
-    if !user_message.is_a?(String) || user_message.blank?
-      render_error('Message cannot be empty')
-      return
+    unless user_message.is_a?(String) && user_message.strip.present? && user_message.length <= 2_000
+      return render_error('Message must contain 1–2000 characters')
     end
+    unless session_id.is_a?(String) && session_id.match?(/\A[a-zA-Z0-9_-]{1,100}\z/)
+      return render_error('Invalid session ID')
+    end
+    user_message = user_message.strip
 
     # Save user message
     user_chat = current_user.chat_messages.create!(
