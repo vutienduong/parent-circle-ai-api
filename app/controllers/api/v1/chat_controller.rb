@@ -3,7 +3,7 @@ class Api::V1::ChatController < ApplicationController
     user_message = params[:message]
     session_id = params[:session_id] || SecureRandom.uuid
     
-    if user_message.blank?
+    if !user_message.is_a?(String) || user_message.blank?
       render_error('Message cannot be empty')
       return
     end
@@ -16,12 +16,11 @@ class Api::V1::ChatController < ApplicationController
     )
 
     begin
-      # Get AI response using OpenAI
-      ai_response = get_ai_response(user_message, current_user)
+      result = get_ai_response(user_chat, current_user)
       
       # Save AI response
       assistant_chat = current_user.chat_messages.create!(
-        content: ai_response,
+        content: result.text,
         role: 'assistant',
         session_id: session_id
       )
@@ -29,42 +28,29 @@ class Api::V1::ChatController < ApplicationController
       render_success({
         session_id: session_id,
         user_message: user_message,
-        ai_response: ai_response,
+        ai_response: result.text,
+        response_source: result.source,
+        response_model: result.model,
         created_at: assistant_chat.created_at
       }, 'Query processed successfully')
 
-    rescue => e
-      render_error("AI service error: #{e.message}")
+    rescue StandardError
+      render_error('ParentChat could not finish the request. Please try again.')
     end
   end
 
   private
 
-  def get_ai_response(message, user)
-    context = build_user_context(user)
-    
-    # Get recent conversation history for context
+  def get_ai_response(user_chat, user)
+    # The user turn is already in this session. Include it exactly once.
     recent_messages = user.chat_messages
-                          .where(session_id: params[:session_id])
-                          .order(:created_at)
-                          .last(10)
-    
-    # Format messages for OpenAI
-    messages = recent_messages.map do |chat_msg|
-      {
-        role: chat_msg.role,
-        content: chat_msg.content
-      }
-    end
-    
-    # Add current message
-    messages << { role: 'user', content: message }
-    
-    # Call OpenAI service
-    openai_service = OpenaiService.new
-    response = openai_service.chat_completion(messages, context)
-    
-    response || "Xin lỗi, tôi đang gặp sự cố kỹ thuật. Vui lòng thử lại sau hoặc tham gia thảo luận với cộng đồng."
+                          .where(session_id: user_chat.session_id)
+                          .where.not(id: user_chat.id)
+                          .order(:created_at, :id)
+                          .last(9)
+    messages = recent_messages.map { |chat| { role: chat.role, content: chat.content } }
+    messages << { role: 'user', content: user_chat.content }
+    OpenaiService.new.chat_completion_result(messages, build_user_context(user))
   end
 
   def build_user_context(user)
